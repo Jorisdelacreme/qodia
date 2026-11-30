@@ -12,6 +12,7 @@ const DIST = path.join(ROOT, "dist");
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 /* Version des CSS/JS : change à chaque modification, pour que les navigateurs ne gardent pas l'ancienne version en cache */
 import { createHash } from "node:crypto";
+import { privDir } from "../api/_access.js";
 const ASSET_V = await (async () => {
   const h = createHash("sha1");
   for (const dir of ["static/assets/css", "static/assets/js"]) for (const f of (await readdir(path.join(ROOT, dir))).sort()) h.update(await readFile(path.join(ROOT, dir, f)));
@@ -57,13 +58,18 @@ const ALL = await loadMembers();
 /* Qodia Rookies : fiches privées, jamais dans l'annuaire public, le sitemap ni data/members.json */
 const ROOKIE_LEVEL = { etudiant: "Étudiant", alternant: "Alternant", diplome: "Jeune diplômé", freelance: "Freelance débutant" };
 const rookies = ALL.filter((m) => m.rookie && m.visible !== false).map((m) => ({ ...m, slug: m.slug || slugify(m.name) })).sort((a, b) => String(a.name).localeCompare(String(b.name), "fr"));
-const members = ALL.filter((m) => !m.rookie && m.visible !== false)
+/* Les salariés d'agence n'ont pas de fiche : leur agence déclare ses métiers, effectifs et disponibilités, sans nom (champ team) */
+const members = ALL.filter((m) => !m.rookie && m.visible !== false && m.kind !== "employe")
   .map((m) => ({ ...m, slug: m.slug || slugify(m.name), status: m.status === "membre" ? "membre" : "recommande", sponsored: !!m.sponsored }))
   .sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name), "fr"));
 const BY_SLUG = Object.fromEntries(members.map((m) => [m.slug, m]));
 /* Équipes : un expert « en poste » appartient à une agence du cercle (champ employer = slug de l'agence) */
-const teamOf = (m) => (m.kind === "employe" && m.employer && BY_SLUG[m.employer]) || null;
-const rosterOf = (a) => members.filter((o) => o.kind === "employe" && o.employer === a.slug);
+/* Un indépendant peut aussi être rattaché à l'équipe d'une agence (ex. l'équipe DeLaCrème) */
+const teamOf = (m) => (m.kind !== "agence" && m.employer && BY_SLUG[m.employer]) || null;
+const rosterOf = (a) => members.filter((o) => o.kind !== "agence" && o.employer === a.slug);
+/* Pages réservées à l'accès pro (vérifié côté serveur par api/fiche.js) */
+const PRIV = privDir();
+const DISPO_URL = "/agences/disponibilites";
 /* Accès libre : profils à la une et profils sponsorisés */
 const isOpen = (m) => !!(m.featured || m.sponsored);
 const SECTORS = [...new Set(members.flatMap((m) => m.sectors || []))].sort((a, b) => a.localeCompare(b, "fr"));
@@ -230,6 +236,7 @@ function header(active) {
   const links = [
     ["annuaire", "/annuaire", "Explorer le cercle"],
     ["comment", "/#comment-ca-marche", "Comment ça marche"],
+    ["agences", "/agences", "Agences"],
     ["rejoindre", "/rejoindre", "Rejoindre le cercle"],
     ["rookies", "/rookies", "Qodia Rookies"],
     ["blog", "/blog", "Blog"],
@@ -279,6 +286,7 @@ function footer() {
         <h2>Membres</h2>
         <ul>
           <li><a href="/rejoindre">Rejoindre le cercle</a></li>
+          <li><a href="/agences">Qodia pour les agences</a></li>
           <li><a href="/faq#membres">FAQ membres</a></li>
           <li><a href="/rookies">Qodia Rookies</a></li>
           <li><a href="/acces-pro">Accès pro</a></li>
@@ -371,7 +379,7 @@ function statusBadge(m, onCover = false) {
 function teamMark(t, size = "xs") { return avatar(t, size); }
 function teamLine(m, big = false) {
   const t = teamOf(m);
-  if (t) return `<p class="team${big ? " team--lg" : ""}" style="--team:${COLORS[t.color] || COLORS.violet}">${teamMark(t)}<span><span class="team__label">En poste chez</span> ${big ? `<a href="${memberUrl(t)}">${esc(t.name)}</a>` : esc(t.name)}</span></p>`;
+  if (t) return `<p class="team${big ? " team--lg" : ""}" style="--team:${COLORS[t.color] || COLORS.violet}">${teamMark(t)}<span><span class="team__label">${m.kind === "employe" ? "En poste chez" : "Indépendant, équipe"}</span> ${big ? `<a href="${memberUrl(t)}">${esc(t.name)}</a>` : esc(t.name)}</span></p>`;
   if (m.kind === "employe") return `<p class="team${big ? " team--lg" : ""}"><span class="team__dot" aria-hidden="true"></span><span><span class="team__label">En poste</span>${m.employerName ? " chez " + esc(m.employerName) : ""}</span></p>`;
   if (m.kind === "freelance") return `<p class="team team--free${big ? " team--lg" : ""}"><span class="team__dot" aria-hidden="true"></span><span class="team__label">Indépendant</span></p>`;
   const n = rosterOf(m).length;
@@ -551,7 +559,14 @@ function memberPage(m) {
       ${roster.length ? `<section aria-labelledby="equipe">
         <h2 class="h2" id="equipe">L'équipe sur Qodia</h2>
         <p class="muted">${roster.length > 1 ? "Ces experts de " + esc(m.name) + " sont mobilisables" : "Cet expert de " + esc(m.name) + " est mobilisable"} via Qodia, en renfort ou en mise à disposition sur votre projet.</p>
-        <ul class="roster">${roster.map((e) => `<li><a class="roster__item" href="${memberUrl(e)}">${avatar(e)}<span><strong>${esc(e.name)}</strong><span class="small muted">${esc(e.headline)}</span></span></a></li>`).join("")}</ul>
+        <ul class="roster">${roster.map((e) => `<li><a class="roster__item" href="${memberUrl(e)}">${avatar(e)}<span><strong>${esc(e.name)}</strong><span class="small muted">${esc(e.headline)}${e.kind === "freelance" ? " · indépendant" : ""}</span></span></a></li>`).join("")}</ul>
+      </section>` : ""}
+
+      ${(m.kind === "agence" && (m.team || []).length) ? `<section aria-labelledby="capacites">
+        <h2 class="h2" id="capacites">Les métiers de l'équipe</h2>
+        <p class="muted">${esc(m.name)} peut mettre des membres de son équipe salariée à disposition via Qodia. Effectifs, niveaux, outils et disponibilités semaine par semaine sont réservés aux agences et freelances du cercle, sans aucun nom.</p>
+        <ul class="tags" aria-label="Métiers">${[...new Set(m.team.map((x) => x.role))].map((x) => `<li class="tag tag--static">${esc(x)}</li>`).join("")}</ul>
+        <p><a class="btn btn--secondary btn--sm" href="${DISPO_URL}#${m.slug}">Voir les disponibilités · accès pro</a></p>
       </section>` : ""}
 
       <section aria-labelledby="realisations">
@@ -818,6 +833,76 @@ function render(src) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Disponibilités des équipes salariées (accès pro) : sans aucun nom    */
+/* ------------------------------------------------------------------ */
+const LEVEL = { junior: "Junior", confirme: "Confirmé", senior: "Senior" };
+function dispoPage() {
+  const data = members.filter((m) => m.kind === "agence" && (m.team || []).length).map((m) => ({
+    slug: m.slug, name: m.name, url: memberUrl(m), city: m.city || "", color: COLORS[m.color] || COLORS.violet,
+    team: m.team.map((x) => ({ role: String(x.role || "Autre"), count: Math.max(1, +x.count || 1), level: LEVEL[x.level] ? x.level : "confirme", tools: (x.tools || []).map(String), weeks: x.weeks || {} }))
+  }));
+  const roles = [...new Set(data.flatMap((a) => a.team.map((x) => x.role)))].sort((a, b) => a.localeCompare(b, "fr"));
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const body = `
+<section class="section" style="padding-bottom:var(--space-6)">
+  <div class="wrap stack-4">
+    <ol class="crumbs" style="padding:0" aria-label="Fil d'Ariane"><li><a href="/agences">Agences</a></li><li aria-current="page">Disponibilités des équipes</li></ol>
+    <span class="badge badge--brand" style="justify-self:start">Accès pro</span>
+    <h1 class="display">Disponibilités des équipes.</h1>
+    <p class="lead" style="max-width:760px">Les métiers que les agences du cercle peuvent mettre à disposition : combien de personnes, à quel niveau, avec quels outils, et combien sont disponibles semaine par semaine. Aucun nom n'est publié : pour mobiliser une équipe, passez par Qodia.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn--primary" href="/agences#contact-agence">Constituer une équipe ${ICON.arrow}</a><a class="btn btn--secondary" href="/api/access?action=logout">Se déconnecter</a></div>
+  </div>
+</section>
+<section class="section" style="padding-top:0">
+  <div class="wrap stack-6" data-dispo>
+    <div class="dispo-filters">
+      <label class="field"><span class="field__label">Métier</span><select class="field__input" data-f="role"><option value="">Tous les métiers</option>${roles.map((x) => `<option>${esc(x)}</option>`).join("")}</select></label>
+      <label class="field"><span class="field__label">Niveau</span><select class="field__input" data-f="level"><option value="">Tous niveaux</option>${Object.entries(LEVEL).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+      <label class="field"><span class="field__label">Outil</span><input class="field__input" data-f="tool" placeholder="Ex. : After Effects"></label>
+    </div>
+    ${data.length ? "" : `<div class="reviews-empty"><p style="font-weight:600;color:var(--ink-brand)">Aucune équipe déclarée pour l'instant.</p><p class="small muted">Les agences du cercle ajoutent leurs métiers et disponibilités avec l'équipe Qodia.</p></div>`}
+    <div data-summary></div>
+    <div data-agencies class="stack-6"></div>
+  </div>
+</section>
+<script>
+(function () {
+  var DATA = ${json}, LEVEL = ${JSON.stringify(LEVEL)};
+  var root = document.querySelector("[data-dispo]");
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  var d0 = new Date(); d0.setHours(12, 0, 0, 0); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+  var WEEKS = []; for (var i = 0; i < 8; i++) { var x = new Date(d0); x.setDate(d0.getDate() + 7 * i); WEEKS.push(x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate())); }
+  var wlabel = function (w) { var p = w.split("-"); return p[2] + "/" + p[1]; };
+  var head = '<th scope="col">Pers.</th>' + WEEKS.map(function (w) { return '<th scope="col"><span class="small muted">sem. du</span><br>' + wlabel(w) + "</th>"; }).join("");
+  var cell = function (n, max) { return '<td class="' + (n ? (n >= max ? "is-full" : "is-part") : "is-none") + '">' + (n || "–") + "</td>"; };
+  function render() {
+    var f = {}; root.querySelectorAll("[data-f]").forEach(function (el) { f[el.dataset.f] = el.value.trim().toLowerCase(); });
+    var keep = function (x) { return (!f.role || x.role.toLowerCase() === f.role) && (!f.level || x.level === f.level) && (!f.tool || x.tools.join(" ").toLowerCase().indexOf(f.tool) > -1); };
+    var sum = {};
+    DATA.forEach(function (a) { a.team.filter(keep).forEach(function (x) {
+      var s = sum[x.role] = sum[x.role] || { count: 0, weeks: WEEKS.map(function () { return 0; }), agencies: {} };
+      s.count += x.count; s.agencies[a.name] = 1;
+      WEEKS.forEach(function (w, i) { s.weeks[i] += Math.min(x.count, +x.weeks[w] || 0); });
+    }); });
+    var rows = Object.keys(sum).sort(function (a, b) { return a.localeCompare(b, "fr"); });
+    var summary = rows.map(function (k) { var s = sum[k], n = Object.keys(s.agencies).length; return '<tr><th scope="row">' + esc(k) + '<br><span class="small muted">' + n + " agence" + (n > 1 ? "s" : "") + "</span></th><td>" + s.count + "</td>" + s.weeks.map(function (v) { return cell(v, s.count); }).join("") + "</tr>"; }).join("");
+    root.querySelector("[data-summary]").innerHTML = DATA.length ? '<h2 class="h2">Vue d’ensemble</h2><div class="dispo-scroll"><table class="dispo"><thead><tr><th scope="col">Métier</th>' + head + "</tr></thead><tbody>" + (summary || '<tr><td colspan="10" class="muted">Aucun profil ne correspond à ces filtres.</td></tr>') + '</tbody></table></div><p class="small muted">Chaque case indique le nombre de personnes disponibles la semaine.</p>' : "";
+    root.querySelector("[data-agencies]").innerHTML = DATA.map(function (a) {
+      var t = a.team.filter(keep); if (!t.length) return "";
+      return '<article class="dispo-agency" id="' + esc(a.slug) + '" style="--team:' + esc(a.color) + '"><div class="section-head" style="margin:0"><h2 class="h3"><a href="' + esc(a.url) + '">' + esc(a.name) + '</a></h2><span class="small muted">' + esc(a.city) + '</span></div><div class="dispo-scroll"><table class="dispo"><thead><tr><th scope="col">Métier</th>' + head + "</tr></thead><tbody>" + t.map(function (x) {
+        return '<tr><th scope="row">' + esc(x.role) + '<br><span class="small muted">' + esc(LEVEL[x.level]) + (x.tools.length ? " · " + esc(x.tools.join(", ")) : "") + "</span></th><td>" + x.count + "</td>" + WEEKS.map(function (w) { return cell(Math.min(x.count, +x.weeks[w] || 0), x.count); }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div></article>";
+    }).join("");
+  }
+  root.addEventListener("input", render); root.addEventListener("change", render); render();
+  if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+})();
+</script>`;
+  return page({ title: "Disponibilités des équipes · accès pro", description: "Métiers, effectifs et disponibilités des équipes des agences du cercle Qodia.", path: DISPO_URL, nav: "agences", noindex: true }, body);
+}
+
+/* ------------------------------------------------------------------ */
 /* Écriture                                                            */
 /* ------------------------------------------------------------------ */
 async function out(rel, html) {
@@ -841,6 +926,8 @@ for (const f of (await readdir(path.join(ROOT, "src/pages"))).filter((f) => f.en
   if (!meta.noindex) urls.push(meta.path);
 }
 for (const m of members) { await out(`membres/${m.slug}.html`, memberPage(m)); urls.push(memberUrl(m)); }
+await out(`${PRIV}/ok.txt`, "ok\n");
+await out(`${PRIV}/agences/disponibilites.html`, dispoPage());
 await out(`${ROOKIES_BASE.slice(1)}.html`, rookiesIndex());
 for (const r of rookies) await out(`${rookieUrl(r).slice(1)}.html`, rookiePage(r));
 
@@ -867,7 +954,7 @@ for (const p of posts) {
 }
 
 await out("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${site.url}${u === "/" ? "/" : u}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-await out("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /rookies/\n\nSitemap: ${site.url}/sitemap.xml\n`);
+await out("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /rookies/\nDisallow: /agences/disponibilites\nDisallow: /_p/\n\nSitemap: ${site.url}/sitemap.xml\n`);
 await out("data/members.json", JSON.stringify({ generated: BUILD_DATE, members: members.map(({ slug, name, kind, status, sponsored, employer, family, headline, city, sectors, skills, logo, photo, color }) => ({ slug, name, kind, status, sponsored, employer: employer || undefined, family, headline, city, sectors, skills, logo, photo, color, url: memberUrl({ slug }) })) }, null, 2));
 
 console.log(`Site généré dans dist/ : ${urls.length} pages, ${members.length} membres, ${posts.length} articles.`);

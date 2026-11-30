@@ -34,3 +34,21 @@ export function approveUrl(base, email, name) {
 export function loginUrl(base, email, exp) {
   return `${base}/api/access?action=login&email=${encodeURIComponent(normEmail(email))}&exp=${exp}&sig=${sign("login", normEmail(email), exp)}`;
 }
+
+// Dossier des fiches réservées (salariés d'agence) : chemin dérivé de la clé, jamais publié.
+export function privDir() {
+  const k = secret() || "qodia-dev";
+  return "_p/" + crypto.createHmac("sha256", k).update("private-pages-v1").digest("hex").slice(0, 32);
+}
+// Cookie de session de l'accès pro : « email.exp.signature ». Renvoie l'e-mail si l'accès est valide.
+export function sessionEmail(cookieHeader) {
+  const raw = String(cookieHeader || "").split(/;\s*/).find((c) => c.startsWith("qodia_pro_session="));
+  if (!raw) return "";
+  let v = "";
+  try { v = decodeURIComponent(raw.slice("qodia_pro_session=".length)); } catch { return ""; }
+  const i = v.lastIndexOf("."), j = v.lastIndexOf(".", i - 1);
+  if (i < 0 || j < 0) return "";
+  const email = normEmail(v.slice(0, j)), exp = Number(v.slice(j + 1, i)), sig = v.slice(i + 1);
+  if (!email || !exp || exp < Date.now() || isRevoked(email) || !check(sig, "login", email, exp)) return "";
+  return email;
+}

@@ -110,4 +110,23 @@ a = await hit(loginLink.replace(/sig=[^&]+/, "sig=faux")); assert.equal(a.status
 a = await hit(approveLink.replace("lea%40gmail.com", "pirate%40gmail.com"), "POST"); assert.equal(a.status, 400);
 process.env.ACCESS_REVOKED = "lea@gmail.com"; a = await hit(loginLink); assert.equal(a.status, 403); delete process.env.ACCESS_REVOKED;
 console.log("✓ accès pro : validation par Qodia, lien personnel signé, retrait possible");
+
+// Fiches réservées des salariés : servies seulement avec une session pro valide
+const fiche = (await import("../api/fiche.js")).default;
+const { privDir } = await import("../api/_access.js");
+const sessionCookie = (await hit(loginLink)).headers["set-cookie"].find((c) => c.startsWith("qodia_pro_session=")).split(";")[0];
+async function hitFiche(path, cookie) {
+  const u = new URL("https://qodia.pro" + path); const req = { method: "GET", url: u.pathname + u.search, query: Object.fromEntries(u.searchParams), headers: { host: u.host, cookie: cookie || "" } };
+  let o = { headers: {} }; const res = { setHeader: (k, v) => (o.headers[k.toLowerCase()] = v), end: (b) => (o.body = b || "") };
+  await fiche(req, res); o.status = res.statusCode; return o;
+}
+const fetched = [];
+globalThis.fetch = async (url) => { fetched.push(String(url)); return String(url).endsWith("/" + privDir() + "/agences/disponibilites") ? new Response("<h1>Disponibilités</h1>", { status: 200 }) : new Response("", { status: 404 }); };
+let f = await hitFiche("/api/fiche?page=disponibilites"); assert.equal(f.status, 303); assert.equal(f.headers.location, "/acces-pro?requis=disponibilites"); assert.equal(fetched.length, 0);
+f = await hitFiche("/api/fiche?page=disponibilites", "qodia_pro=1; qodia_pro_session=lea%40gmail.com.9999999999999.faux"); assert.equal(f.status, 303);
+f = await hitFiche("/api/fiche?page=disponibilites", sessionCookie); assert.equal(f.status, 200); assert.match(f.body, /Disponibilités/); assert.match(f.headers["x-robots-tag"], /noindex/);
+f = await hitFiche("/api/fiche?page=../../etc", sessionCookie); assert.equal(f.status, 404);
+f = await hitFiche("/api/fiche?page=constructor", sessionCookie); assert.equal(f.status, 404);
+process.env.ACCESS_REVOKED = "lea@gmail.com"; f = await hitFiche("/api/fiche?page=disponibilites", sessionCookie); assert.equal(f.status, 303); delete process.env.ACCESS_REVOKED;
+console.log("✓ disponibilités des équipes : réservées à l'accès pro, session vérifiée côté serveur, retrait possible");
 console.log("\nTous les tests passent.");

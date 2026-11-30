@@ -538,3 +538,27 @@ html:not(.has-access) .needs-access { display: none !important; }
 .project__media { position: relative; }
 .project__play { position: absolute; left: 50%; top: 50%; width: 64px; height: 44px; transform: translate(-50%, -50%); border-radius: 12px; background: rgba(28,14,63,.78); }
 .project__play::after { content: ""; position: absolute; left: 26px; top: 13px; border-left: 16px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+
+/* Page Agences : grille de taux et simulateur */
+.rates { width: 100%; border-collapse: collapse; margin: var(--space-3) 0; }
+.rates th, .rates td { padding: 8px 0; border-bottom: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); text-align: left; font-weight: 400; }
+.rates td { text-align: right; font-weight: 600; }
+.sim { display: grid; gap: var(--space-5); }
+.sim__inline { display: inline-block; width: 160px; padding: 6px 10px; margin: 0 4px; }
+.sim__result { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
+.sim__result > div { display: grid; gap: 4px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg, 16px); background: var(--surface, #fff); }
+.sim__result strong { font-size: 24px; color: var(--ink-brand); font-variant-numeric: tabular-nums; }
+.sim__result .sim__net { background: var(--violet); border-color: var(--violet); color: #fff; }
+.sim__result .sim__net strong, .sim__result .sim__net .label { color: #fff; }
+.sim__result [hidden] { display: none; }
+/* Disponibilités des équipes (accès pro) */
+.dispo-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
+.dispo-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dispo { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dispo th, .dispo td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.dispo th[scope="row"], .dispo thead th:first-child { text-align: left; min-width: 200px; }
+.dispo thead th { font-weight: 500; font-size: 13px; }
+.dispo td.is-full { background: color-mix(in srgb, var(--violet) 16%, transparent); font-weight: 600; color: var(--ink-brand); }
+.dispo td.is-part { background: color-mix(in srgb, var(--violet) 7%, transparent); }
+.dispo td.is-none { color: var(--muted, #888); }
+.dispo-agency { border-left: 4px solid var(--team, var(--violet)); padding-left: var(--space-4); display: grid; gap: var(--space-3); }

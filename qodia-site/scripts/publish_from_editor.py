@@ -13,7 +13,7 @@ amap = json.load(open(amap_path, encoding="utf8")) if amap_path and os.path.exis
 KEEP = ["slug", "visible", "featured", "featuredOrder", "status", "sponsored", "name", "kind", "employer", "employerName",
         "family", "headline", "city", "bio", "skills", "tools", "sectors", "references", "referenceLogos", "referencesNote",
         "rookie", "rookieLevel", "school", "mentor", "availability", "website", "portfolio", "logo", "photo", "cover",
-        "color", "projects", "budget", "qodiaNote", "reviews"]
+        "color", "projects", "team", "budget", "qodiaNote", "reviews"]
 
 
 def load_dir(d):
@@ -66,8 +66,9 @@ for slug, d in load_dir("members").items():
     m["sponsored"] = bool(d.get("sponsored"))
     if not m["featured"]:
         m.pop("featuredOrder", None)
-    if m.get("kind") != "employe":
+    if m.get("kind") == "agence":
         m.pop("employer", None)
+    if m.get("kind") != "employe":
         m.pop("employerName", None)
     for f in ("logo", "photo", "cover"):
         if f in m:

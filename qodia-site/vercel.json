@@ -83,6 +83,25 @@
           "value": "private, no-store"
         }
       ]
+    },
+    {
+      "source": "/_p/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/agences/disponibilites",
+      "destination": "/api/fiche?page=disponibilites"
     }
   ]
 }
