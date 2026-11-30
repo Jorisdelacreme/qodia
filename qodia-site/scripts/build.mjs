@@ -357,6 +357,12 @@ function card(m, headingLevel = "h3") {
 </article>`;
 }
 
+/* Réalisation : image, légende et, si fourni, lien vers la vidéo ou le projet en ligne */
+function projectFig(p) {
+  const inner = `<div class="project__media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy">${p.link && /youtu/.test(p.link) ? '<span class="project__play" aria-hidden="true"></span>' : ""}</div><figcaption><span class="label">${esc([p.client, p.discipline].filter(Boolean).join(" · "))}</span><p class="project__title">${esc(p.title)}${p.link ? " " + ICON.ext : ""}</p></figcaption>`;
+  return p.link ? `<figure class="project" style="margin:0"><a class="project__link" href="${esc(p.link)}" rel="noopener" target="_blank">${inner}</a></figure>` : `<figure class="project" style="margin:0">${inner}</figure>`;
+}
+
 /* Statut et « maillot » d'équipe */
 function statusBadge(m, onCover = false) {
   if (m.status === "membre") return `<span class="badge ${onCover ? "badge--onlight" : "badge--brand"}" title="A rejoint le cercle Qodia">Membre</span>`;
@@ -549,8 +555,8 @@ function memberPage(m) {
       </section>` : ""}
 
       <section aria-labelledby="realisations">
-        <div class="section-head" style="margin:0"><h2 class="h2" id="realisations">Réalisations</h2>${m.portfolio ? `<a class="link-arrow" href="${esc(m.portfolio)}" rel="noopener" target="_blank" data-track="click_member_portfolio" data-track-label="${esc(m.name)}">Tout le portfolio ${ICON.ext}</a>` : ""}</div>
-        ${projects.length ? `<div class="projects">${projects.map((p) => `<figure class="project" style="margin:0"><div class="project__media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></div><figcaption><span class="label">${esc([p.client, p.discipline].filter(Boolean).join(" · "))}</span><p class="project__title">${esc(p.title)}</p></figcaption></figure>`).join("")}</div>`
+        <div class="section-head" style="margin:0"><h2 class="h2" id="realisations">Réalisations</h2>${m.portfolio ? `<a class="link-arrow" href="${esc(m.portfolio)}" rel="noopener" target="_blank" data-track="click_member_portfolio" data-track-label="${esc(m.name)}">${/youtube\.com\/playlist/.test(m.portfolio) ? "Toutes les vidéos" : "Tout le portfolio"} ${ICON.ext}</a>` : ""}</div>
+        ${projects.length ? `<div class="projects">${projects.map(projectFig).join("")}</div>`
         : `<div class="portfolio-cta"><span class="avatar avatar--${m.color || "violet"}" aria-hidden="true">${ICON.arrow}</span><div><p style="font-weight:600;color:var(--ink-brand)">Les projets de ${esc(m.name)} arrivent bientôt sur cette fiche.</p><p class="small muted">${m.portfolio || m.website ? "En attendant, le portfolio complet est en ligne." : "Demandez une sélection de réalisations lors de la mise en relation."}</p></div>${m.portfolio || m.website ? `<a class="btn btn--secondary btn--sm" href="${esc(m.portfolio || m.website)}" rel="noopener" target="_blank" data-track="click_member_portfolio" data-track-label="${esc(m.name)}">Voir le portfolio</a>` : ""}</div>`}
       </section>
 
@@ -698,7 +704,7 @@ function rookiePage(r) {
       </section>
       <section aria-labelledby="realisations">
         <div class="section-head" style="margin:0"><h2 class="h2" id="realisations">Travaux</h2>${r.portfolio ? `<a class="link-arrow" href="${esc(r.portfolio)}" rel="noopener" target="_blank">Tout le portfolio ${ICON.ext}</a>` : ""}</div>
-        ${projects.length ? `<div class="projects">${projects.map((p) => `<figure class="project" style="margin:0"><div class="project__media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></div><figcaption><span class="label">${esc([p.client, p.discipline].filter(Boolean).join(" · "))}</span><p class="project__title">${esc(p.title)}</p></figcaption></figure>`).join("")}</div>`
+        ${projects.length ? `<div class="projects">${projects.map(projectFig).join("")}</div>`
         : `<p class="muted">${r.portfolio ? "Les travaux de " + esc(r.name) + " sont visibles sur son portfolio." : "Une sélection de travaux vous est envoyée sur demande."}</p>`}
       </section>
       <section aria-labelledby="parcours">

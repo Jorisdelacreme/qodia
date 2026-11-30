@@ -1703,18 +1703,19 @@
       "name": "Mothaiba",
       "kind": "agence",
       "family": "contenu",
-      "headline": "Agence créative : production audiovisuelle et formats pour les plateformes",
+      "headline": "Agence créative et audiovisuelle : contenus pour les créateurs et les marques",
       "city": "Ivry-sur-Seine",
       "bio": [
-        "Mothaiba conçoit et produit des contenus pour les marques comme pour les créateurs : événements, contenus d'influence, productions corporate, vidéos YouTube et TikTok.",
-        "Le studio porte la direction artistique autant que la production. Pour un dispositif régulier, l'agence propose aussi une offre dédiée au brand content, Mothaiba DLC."
+        "Mothaiba est une agence créative et audiovisuelle fondée en 2019 et basée à Ivry-sur-Seine. Elle conçoit et produit des contenus pour les créateurs et les marques : formats YouTube et TikTok, brand content (Mothaiba DLC), personal branding et conseil en influence, avec son propre studio.",
+        "Ses services : production vidéo de l'écriture à la post-production, brand content et intégrations de marque chez les créateurs, stratégie social media et influence, personal branding et location de studio."
       ],
       "skills": [
-        "Production audiovisuelle",
-        "Direction artistique",
-        "Formats YouTube & TikTok",
-        "Contenus créateurs",
-        "Brand content"
+        "Production vidéo",
+        "Brand content",
+        "Intégrations de marque chez les créateurs",
+        "Stratégie social media et influence",
+        "Personal branding",
+        "Location de studio"
       ],
       "tools": [],
       "sectors": [
@@ -1726,20 +1727,25 @@
         "Lacoste",
         "Red Bull",
         "Prime Video",
-        "Ligue 1",
-        "Betclic",
-        "Deliveroo",
-        "Super U",
-        "Deezer"
+        "Renault",
+        "Škoda"
       ],
-      "referencesNote": "Et côté créateurs : Inoxtag, Michou, EnjoyPhoenix, Joyca.",
-      "website": "https://www.mothaiba.co/",
-      "portfolio": "https://www.mothaiba.co/nos-realisations",
+      "referencesNote": "Et côté créateurs : Inoxtag, Michou et LeBouseuh.",
+      "website": "https://www.mothaiba.co",
+      "portfolio": "https://www.youtube.com/playlist?list=PLmJWr8tgMSq_tE3kllEzEl5SpssqrJYoa",
       "logo": "",
       "photo": "",
       "cover": "",
       "color": "rouge",
-      "projects": []
+      "projects": [
+        {
+          "client": "LeBouseuh x Renault",
+          "discipline": "Intégration de marque",
+          "image": "https://i.ytimg.com/vi/HPFyrgMl9uE/hqdefault.jpg",
+          "link": "https://www.youtube.com/watch?v=HPFyrgMl9uE",
+          "title": "« J'ai construit ma propre voiture ! »"
+        }
+      ]
     },
     {
       "slug": "pelo-studio",
