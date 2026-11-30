@@ -1,0 +1,50 @@
+<!--meta {
+  "title": "Accès pro pour les agences et freelances du cercle",
+  "description": "Agences et freelances référencés sur Qodia : demandez votre accès personnel à tous les profils du cercle.",
+  "nav": "rejoindre"
+} -->
+<section class="section section--alt" style="padding-bottom:var(--space-12)">
+  <div class="wrap" style="max-width:860px">
+    <div class="stack-4">
+      <span class="label">Agences et freelances du cercle</span>
+      <h1 class="display">Votre accès pro au cercle.</h1>
+      <p class="lead">Vous avez une fiche sur Qodia, comme membre ou comme profil recommandé ? Demandez un accès personnel à tous les profils du cercle : pour trouver un renfort, monter une équipe sur un projet ou proposer une collaboration.</p>
+    </div>
+    <div class="grid grid--3 mt-8">
+      <div class="reason"><h3>Validé par Qodia</h3><p>L'équipe vérifie que vous faites partie de la structure de la fiche indiquée, puis vous envoie votre lien personnel.</p></div>
+      <div class="reason"><h3>Sans mot de passe</h3><p>Un lien reçu par e-mail vous connecte sur chacun de vos appareils, pendant un an. Toutes les adresses sont acceptées.</p></div>
+      <div class="reason"><h3>Tous les profils</h3><p>Agences, freelances et experts en poste : toutes les fiches du cercle s'ouvrent, avec leurs références et leurs réalisations.</p></div>
+    </div>
+  </div>
+</section>
+<section class="section" id="demande" aria-labelledby="pro-title" style="padding-top:var(--space-12)">
+  <div class="wrap" style="max-width:860px">
+    <h2 class="h2" id="pro-title" style="margin-bottom:var(--space-6)">Demander mon accès</h2>
+    <div class="form-card" style="box-shadow:none;border:1px solid var(--line)">
+      <form class="form" data-lead-form="acces_pro" action="/api/lead" method="post" novalidate><input type="hidden" name="form_type" value="acces_pro">
+        <div class="form__success" role="status">
+          <div class="form__success-icon"><!--@icon-check--></div>
+          <h3 class="h2">Demande reçue, merci.</h3>
+          <p class="lead">L'équipe Qodia la valide et vous envoie votre lien d'accès personnel par e-mail, en général dans la journée.</p>
+        </div>
+        <div class="row">
+          <div class="field"><label class="field__label" for="p-prenom">Prénom</label><input class="field__input" id="p-prenom" name="prenom" autocomplete="given-name" required><span class="field__error"></span></div>
+          <div class="field"><label class="field__label" for="p-nom">Nom</label><input class="field__input" id="p-nom" name="nom" autocomplete="family-name" required><span class="field__error"></span></div>
+        </div>
+        <div class="row">
+          <div class="field"><label class="field__label" for="p-email">E-mail</label><input class="field__input" id="p-email" name="email" type="email" autocomplete="email" required><span class="field__error"></span></div>
+          <div class="field"><label class="field__label" for="p-fiche">Votre fiche Qodia</label><select class="field__input" id="p-fiche" name="fiche" required data-msg-required="Choisissez votre fiche, ou « Ma fiche n'apparaît pas »."><option value="">Choisir…</option><!--@member-name-options--><option value="Ma fiche n'apparaît pas">Ma fiche n'apparaît pas</option></select><span class="field__error"></span></div>
+        </div>
+        <div class="row">
+          <div class="field"><label class="field__label" for="p-structure">Agence ou nom commercial <span class="opt">(facultatif)</span></label><input class="field__input" id="p-structure" name="structure" autocomplete="organization"></div>
+          <div class="field"><label class="field__label" for="p-fonction">Votre rôle <span class="opt">(facultatif)</span></label><input class="field__input" id="p-fonction" name="fonction" autocomplete="organization-title" placeholder="Ex. : fondatrice, directeur artistique"></div>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Ne pas remplir <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="form__status" aria-live="polite"></p>
+        <p class="form__legal">Vos informations servent à valider votre accès et à vous recontacter au sujet du cercle. Votre lien d'accès est personnel : merci de ne pas le transmettre. <a href="/confidentialite">Confidentialité</a></p>
+        <button class="btn btn--primary" type="submit" style="justify-self:start">Demander mon accès <!--@icon-arrow--></button>
+      </form>
+    </div>
+    <p class="small muted" style="margin-top:var(--space-6)">Pas encore sur Qodia ? <a href="/rejoindre">Candidatez pour rejoindre le cercle</a>.</p>
+  </div>
+</section>

@@ -92,4 +92,22 @@ assert.equal(r.status, 200); assert.match(sent.at(-1).body.html, /Alternant/);
 r = await call({ form_type: "rookie", nom: "Sam Petit", email: "sam@gmail.com", elapsed_ms: 9000 });
 assert.equal(r.status, 422);
 console.log("✓ Qodia Rookies : accès réservé aux adresses pro, candidature rookie");
+r = await call({ form_type: "acces_pro", prenom: "Léa", nom: "Martin", email: "lea@gmail.com", fiche: "Coudac", elapsed_ms: 9000 });
+assert.equal(r.status, 200); assert.match(sent.at(-1).body.html, /api\/access\?action=approve/);
+const approveLink = sent.at(-1).body.text.match(/https?:\/\/\S+action=approve\S+/)[0];
+const access = (await import("../api/access.js")).default;
+async function hit(url, method = "GET") {
+  const u = new URL(url); const req = { method, url: u.pathname + u.search, headers: { host: u.host } };
+  let out = { headers: {} }; const res = { setHeader: (k, v) => (out.headers[k.toLowerCase()] = v), end: (b) => (out.body = b || "") };
+  await access(req, res); out.status = res.statusCode; return out;
+}
+let a = await hit(approveLink); assert.equal(a.status, 200); assert.match(a.body, /Valider et envoyer/);
+const before = sent.length;
+a = await hit(approveLink, "POST"); assert.equal(a.status, 200); assert.equal(sent.length, before + 1); assert.deepEqual(sent.at(-1).body.to, ["lea@gmail.com"]);
+const loginLink = sent.at(-1).body.text.match(/https?:\/\/\S+action=login\S+/)[0];
+a = await hit(loginLink); assert.equal(a.status, 303); assert.match(String(a.headers["set-cookie"]), /qodia_pro=1/);
+a = await hit(loginLink.replace(/sig=[^&]+/, "sig=faux")); assert.equal(a.status, 400);
+a = await hit(approveLink.replace("lea%40gmail.com", "pirate%40gmail.com"), "POST"); assert.equal(a.status, 400);
+process.env.ACCESS_REVOKED = "lea@gmail.com"; a = await hit(loginLink); assert.equal(a.status, 403); delete process.env.ACCESS_REVOKED;
+console.log("✓ accès pro : validation par Qodia, lien personnel signé, retrait possible");
 console.log("\nTous les tests passent.");

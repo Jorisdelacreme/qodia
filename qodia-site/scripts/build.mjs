@@ -216,7 +216,7 @@ ${meta.noindex ? '<meta name="robots" content="noindex">' : ""}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="${v("/assets/css/qodia.css")}">
-<script>try{if(localStorage.getItem("qodia_access"))document.documentElement.classList.add("has-access")}catch(e){}</script>
+<script>try{if(localStorage.getItem("qodia_access")||/(^|; )qodia_pro=1/.test(document.cookie))document.documentElement.classList.add("has-access")}catch(e){}</script>
 <script src="${v("/assets/js/config.js")}"></script>
 <script src="${v("/assets/js/site.js")}" defer></script>
 ${(meta.scripts || []).map((s) => `<script src="${v(s)}" defer></script>`).join("\n")}
@@ -281,6 +281,7 @@ function footer() {
           <li><a href="/rejoindre">Rejoindre le cercle</a></li>
           <li><a href="/faq#membres">FAQ membres</a></li>
           <li><a href="/rookies">Qodia Rookies</a></li>
+          <li><a href="/acces-pro">Accès pro</a></li>
         </ul>
       </div>
       <div>
@@ -765,6 +766,7 @@ function accessWall(title) {
     <h2 class="h3">${esc(title)} est réservé aux entreprises.</h2>
     <p class="muted">Renseignez vos coordonnées professionnelles pour consulter tous les profils, agences et freelances du cercle. C'est gratuit et immédiat.</p>
     ${accessForm(id)}
+    <p class="small muted" style="margin:0">Vous êtes une agence ou un freelance du cercle ? <a href="/acces-pro">Demandez votre accès pro</a>, même avec une adresse Gmail ou Outlook.</p>
   </div>
 </div>`;
 }
@@ -786,6 +788,7 @@ const directives = {
   "sector-tags": () => SECTORS.map((s) => `<a class="tag" href="/annuaire?secteur=${encodeURIComponent(s)}">${esc(s)}</a>`).join(""),
   "family-chips": () => site.families.map((f) => `<label class="chip"><input type="checkbox" name="expertises" value="${f.id}" data-multi><span>${esc(f.label)}</span></label>`).join(""),
   "member-options": () => opts(members.map((m) => [m.slug, m.name])),
+  "member-name-options": () => opts([...members].sort((a, b) => a.name.localeCompare(b.name, "fr")).map((m) => [m.name, m.name])),
   "posts-3": () => posts.slice(0, 3).map(postCard).join(""),
   "posts-all": () => posts.map(postCard).join(""),
   "callback-form": () => callbackForm(),

@@ -14,12 +14,14 @@
 
 import crypto from "node:crypto";
 import { promises as dns } from "node:dns";
+import { approveUrl, baseUrl } from "./_access.js";
 
 const TYPES = {
   brief: { label: "Nouveau brief", required: ["mode", "description", "prenom", "nom", "entreprise", "email", "telephone"] },
   rappel: { label: "Demande de rappel", required: ["nom", "telephone"] },
   candidature: { label: "Candidature au cercle", required: ["statut", "nom", "email", "expertise", "ville", "metier", "portfolio"] },
   acces: { label: "Accès au cercle", required: ["prenom", "nom", "entreprise", "email"], b2b: true },
+  acces_pro: { label: "Demande d'accès pro (agence ou freelance référencé)", required: ["prenom", "nom", "email", "fiche"] },
   rookies_acces: { label: "Demande d'accès aux Qodia Rookies", required: ["profil", "prenom", "nom", "entreprise", "email"], b2b: true },
   rookie: { label: "Candidature Qodia Rookies", required: ["niveau", "nom", "email", "expertise", "ville", "metier", "portfolio"] }
 };
@@ -29,7 +31,7 @@ const LABELS = {
   secteur: "Secteur", site: "Site actuel", budget: "Budget", delai: "Délai", prenom: "Prénom", nom: "Nom",
   entreprise: "Entreprise", fonction: "Fonction", email: "E-mail", telephone: "Téléphone", contact: "Préférence de contact",
   creneau: "Créneau", message: "Besoin", statut: "Statut", structure: "Structure", expertise: "Expertise principale",
-  ville: "Ville", metier: "Métier", portfolio: "Portfolio", linkedin: "LinkedIn", references: "Références", parrain: "Recommandé par", profil: "Profil", niveau: "Situation", ecole: "École ou formation", disponibilite: "Disponibilités", rookie: "Rookie demandé"
+  ville: "Ville", metier: "Métier", portfolio: "Portfolio", linkedin: "LinkedIn", references: "Références", parrain: "Recommandé par", profil: "Profil", niveau: "Situation", ecole: "École ou formation", disponibilite: "Disponibilités", rookie: "Rookie demandé", fiche: "Fiche Qodia"
 };
 const VALUE_LABELS = {
   mode: { pilote: "Qodia pilote le projet", "mise-en-relation": "Mise en relation directe", conseil: "Ne sait pas encore, à conseiller" },
@@ -84,6 +86,7 @@ function parse(raw, type = "") {
 }
 
 function buildEmail(type, data, meta) {
+  const approve = type === "acces_pro" && meta.base ? approveUrl(meta.base, data.email, [data.prenom, data.nom].filter(Boolean).join(" ")) : "";
   const t = TYPES[type];
   const who = [data.prenom, data.nom].filter(Boolean).join(" ") || data.nom || "Anonyme";
   const org = data.entreprise || data.structure || "";
@@ -99,11 +102,13 @@ function buildEmail(type, data, meta) {
 <tr><td style="padding:8px 28px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${rows.map((k) => `<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid #E2DFEA;color:#5E5675;font-size:13px;vertical-align:top;width:170px">${esc(LABELS[k])}</td><td style="padding:10px 0;border-bottom:1px solid #E2DFEA;font-size:15px;white-space:pre-wrap">${k === "email" ? `<a href="mailto:${esc(data[k])}">${esc(data[k])}</a>` : k === "telephone" ? `<a href="tel:${esc(String(data[k]).replace(/[^0-9+]/g, ""))}">${esc(data[k])}</a>` : esc(display(k, data[k]))}</td></tr>`).join("")}
 </table></td></tr>
+${approve ? `<tr><td style="padding:20px 28px 4px"><a href="${esc(approve)}" style="display:inline-block;background:#350085;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Valider et envoyer l'accès</a><div style="font-size:12px;color:#5E5675;margin-top:8px">Vérifiez que la personne appartient bien à la structure de la fiche avant de valider. Le lien d'accès qu'elle reçoit est valable un an.</div></td></tr>` : ""}
 <tr><td style="padding:16px 28px 24px;font-size:12px;color:#5E5675">Page : ${esc(meta.page || "")} · Reçu le ${esc(meta.receivedAt)}${attribution.length ? "<br>" + attribution.map(esc).join(" · ") : ""}</td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = `${t.label} : ${who}${org ? " (" + org + ")" : ""}\n\n` +
     rows.map((k) => `${LABELS[k]} : ${display(k, data[k])}`).join("\n") +
+    (approve ? `\n\nValider et envoyer l'accès : ${approve}` : "") +
     `\n\nPage : ${meta.page || ""}\nReçu le ${meta.receivedAt}` + (attribution.length ? `\n${attribution.join("\n")}` : "");
   return { subject, html, text };
 }
@@ -190,6 +195,7 @@ export default async function handler(req, res) {
   const meta = {
     page: clean(raw.page).slice(0, 200),
     attribution: Object.fromEntries(Object.entries(raw.attribution && typeof raw.attribution === "object" ? raw.attribution : {}).slice(0, 12).map(([k, v]) => [clean(k).slice(0, 40), clean(v).slice(0, 300)])),
+    base: baseUrl(req),
     receivedAt: new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "full", timeStyle: "short" })
   };
   const to = (process.env.LEAD_TO || "hello@delacreme.pro").split(",").map((s) => s.trim()).filter(Boolean);
