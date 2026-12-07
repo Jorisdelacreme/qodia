@@ -38,6 +38,7 @@ La fonction de formulaires impose un déploiement via Git ou la CLI (le glisser-
    - `LEAD_TO` = `hello@delacreme.pro` (valeur par défaut ; plusieurs adresses séparées par des virgules possibles)
    - `SEND_ACK` = `true` pour envoyer un accusé de réception au demandeur (facultatif)
    - `ALLOWED_ORIGINS` = `https://qodia.pro,https://www.qodia.pro`
+   - `MEMBER_CONTACTS` = e-mails des membres pour la mise en relation directe, en JSON, ex. `{"velours":"contact@velours.io","mothaiba":"contact@mothaiba.co"}` (clé = adresse de la fiche, `/membres/velours`). Quand un client choisit « Mise en relation directe » avec un membre listé ici, la demande part chez ce membre avec DeLaCrème (`LEAD_TO`) en copie, et « Répondre » écrit au client. Membre absent de la liste ou projet piloté : la demande arrive chez DeLaCrème seule. Ces adresses restent hors du dépôt, qui est public.
 
 Chaque e-mail reprend tous les champs, la page d'origine et la source de la visite (utm, gclid). « Répondre » écrit directement au demandeur. Anti-spam : champ piège invisible et délai minimal de saisie.
 

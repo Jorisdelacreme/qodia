@@ -2312,6 +2312,56 @@
       "qodiaNote": ""
     },
     {
+      "slug": "velours",
+      "visible": true,
+      "featured": false,
+      "status": "recommande",
+      "sponsored": false,
+      "name": "Velours",
+      "kind": "agence",
+      "family": "web",
+      "headline": "Studio digital : développement full-stack et direction artistique",
+      "city": "",
+      "bio": [
+        "Velours est un studio digital qui travaille avec des agences et des marques sur des projets web créatifs et techniques : direction artistique, design d'interface, développement full-stack, architecture serverless, migrations et fonctionnalités temps réel.",
+        "Le studio a notamment réalisé des expériences pour l'Olympique de Marseille, Guerlain, Ami Paris, Lacoste, Boucheron Japan, la Paris Games Week et les 100 ans du FC Lorient."
+      ],
+      "skills": [
+        "Développement full-stack",
+        "Direction artistique",
+        "Design d'interface",
+        "Architecture serverless",
+        "Migration de site et SEO"
+      ],
+      "tools": [
+        "Next.js",
+        "Vercel"
+      ],
+      "sectors": [
+        "Sport",
+        "Mode & beauté",
+        "Grands groupes"
+      ],
+      "references": [
+        "Olympique de Marseille",
+        "Guerlain",
+        "Ami Paris",
+        "Lacoste",
+        "Boucheron",
+        "Paris Games Week",
+        "FC Lorient"
+      ],
+      "website": "https://velours.io/",
+      "portfolio": "",
+      "logo": "",
+      "photo": "",
+      "cover": "",
+      "color": "violet",
+      "projects": [],
+      "budget": "",
+      "qodiaNote": ""
+    },
+    {
       "slug": "urban-act",
       "visible": true,
       "featured": false,

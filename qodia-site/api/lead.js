@@ -11,10 +11,31 @@
 //   CRM_WEBHOOK_URL  facultatif   URL du CRM qui recevra chaque demande en JSON
 //   CRM_WEBHOOK_SECRET facultatif secret envoyé dans l'en-tête X-Qodia-Signature (HMAC SHA-256)
 //   ALLOWED_ORIGINS  facultatif   origines autorisées, ex. "https://qodia.pro,https://www.qodia.pro"
+//   MEMBER_CONTACTS  facultatif   e-mails des membres pour la mise en relation directe, en JSON :
+//                                 {"velours":"contact@velours.io","mothaiba":"stefan@mothaiba.co"}
+//                                 (clé = slug de la fiche). Si le client choisit « mise en relation directe »
+//                                 avec un membre présent ici, la demande part chez lui, DeLaCrème en copie.
+//                                 Sinon, elle arrive uniquement chez DeLaCrème, comme avant.
 
 import crypto from "node:crypto";
 import { promises as dns } from "node:dns";
+import { createRequire } from "node:module";
 import { approveUrl, baseUrl } from "./_access.js";
+
+const require = createRequire(import.meta.url);
+let MEMBERS = [];
+try { MEMBERS = require("../data/members.json").members || []; } catch { MEMBERS = []; }
+
+// E-mails des membres (gardés hors du dépôt public, dans la variable Vercel MEMBER_CONTACTS).
+function memberContact(slug) {
+  if (!slug) return null;
+  let map = {};
+  try { map = JSON.parse(process.env.MEMBER_CONTACTS || "{}"); } catch { console.error("MEMBER_CONTACTS illisible (JSON attendu)"); return null; }
+  const emails = String(map[slug] || "").split(",").map((s) => s.trim()).filter(isEmail);
+  if (!emails.length) return null;
+  const m = MEMBERS.find((x) => x.slug === slug);
+  return { slug, emails, name: (m && m.name) || slug };
+}
 
 const TYPES = {
   brief: { label: "Nouveau brief", required: ["mode", "description", "prenom", "nom", "entreprise", "email", "telephone"] },
@@ -116,9 +137,35 @@ ${approve ? `<tr><td style="padding:20px 28px 4px"><a href="${esc(approve)}" sty
   return { subject, html, text };
 }
 
-function ackEmail(type, data) {
+// E-mail envoyé directement au membre choisi par le client (mise en relation directe).
+function memberEmail(member, data) {
+  const who = [data.prenom, data.nom].filter(Boolean).join(" ") || "Un client";
+  const org = data.entreprise || "";
+  const subject = `[Qodia] Demande de mise en relation : ${org ? org + ", " : ""}${who}`.slice(0, 180);
+  const keys = ["description", "expertises", "secteur", "site", "budget", "delai", "prenom", "nom", "entreprise", "fonction", "email", "telephone", "contact"];
+  const rows = keys.filter((k) => data[k] && (!Array.isArray(data[k]) || data[k].length));
+  const intro = `Bonjour l'équipe ${member.name},\n\n${who}${org ? " (" + org + ")" : ""} a choisi votre fiche sur Qodia et souhaite être mis en relation avec vous. Vous pouvez lui répondre directement : la réponse à cet e-mail lui est adressée. DeLaCrème, qui anime le cercle Qodia, est en copie pour le suivi de la mise en relation.`;
+  const outro = "Merci de garder DeLaCrème en copie de votre premier échange et de nous indiquer la suite donnée (rendez-vous, devis, signature).";
+  const cell = (k) => k === "email" ? `<a href="mailto:${esc(data[k])}">${esc(data[k])}</a>` : k === "telephone" ? `<a href="tel:${esc(String(data[k]).replace(/[^0-9+]/g, ""))}">${esc(data[k])}</a>` : esc(display(k, data[k]));
+  const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#F3F2F6;font-family:Arial,Helvetica,sans-serif;color:#1C0E3F">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F2F6;padding:24px 0"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:16px;overflow:hidden">
+<tr><td style="background:#350085;color:#fff;padding:24px 28px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#C9C2DD">Qodia · mise en relation directe</div><div style="font-size:22px;font-weight:bold;margin-top:6px">Un client souhaite travailler avec vous</div><div style="font-size:15px;color:#C9C2DD;margin-top:4px">${esc(who)}${org ? " · " + esc(org) : ""}</div></td></tr>
+<tr><td style="padding:20px 28px 0;font-size:15px;line-height:1.5;white-space:pre-wrap">${esc(intro)}</td></tr>
+<tr><td style="padding:8px 28px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+${rows.map((k) => `<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid #E2DFEA;color:#5E5675;font-size:13px;vertical-align:top;width:170px">${esc(LABELS[k])}</td><td style="padding:10px 0;border-bottom:1px solid #E2DFEA;font-size:15px;white-space:pre-wrap">${cell(k)}</td></tr>`).join("")}
+</table></td></tr>
+<tr><td style="padding:16px 28px 24px;font-size:13px;color:#5E5675">${esc(outro)}<br><br>L'équipe Qodia, une initiative DeLaCrème · <a href="mailto:hello@delacreme.pro">hello@delacreme.pro</a></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = intro + "\n\n" + rows.map((k) => `${LABELS[k]} : ${display(k, data[k])}`).join("\n") + "\n\n" + outro + "\n\nL'équipe Qodia, une initiative DeLaCrème\nhello@delacreme.pro";
+  return { subject, html, text };
+}
+
+function ackEmail(type, data, member) {
   const first = data.prenom || String(data.nom || "").split(" ")[0] || "";
-  const body = type === "candidature"
+  const body = member
+    ? `Merci pour votre demande. Nous l'avons transmise à ${member.name}, qui vous recontacte directement. L'équipe Qodia reste en copie et à votre disposition.`
+    : type === "candidature"
     ? "Merci pour votre candidature au cercle Qodia. Nous l'étudions et revenons vers vous sous dix jours ouvrés pour organiser un premier échange."
     : "Merci pour votre demande. Un membre de l'équipe Qodia vous recontacte dans la journée (le prochain jour ouvré si vous avez écrit le soir ou le week-end).";
   return {
@@ -203,17 +250,25 @@ export default async function handler(req, res) {
   };
   const to = (process.env.LEAD_TO || "hello@delacreme.pro").split(",").map((s) => s.trim()).filter(Boolean);
   const mail = buildEmail(type, data, meta);
+  const replyTo = data.email && isEmail(data.email) ? data.email : undefined;
+  // Mise en relation directe avec un membre dont l'e-mail est connu : le membre reçoit la demande, DeLaCrème en copie.
+  const member = type === "brief" && data.mode === "mise-en-relation" ? memberContact(data.membre) : null;
 
   try {
-    await resend({ from: process.env.LEAD_FROM, to, reply_to: data.email && isEmail(data.email) ? data.email : undefined, subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "form", value: type }] });
+    if (member) {
+      const mm = memberEmail(member, data);
+      await resend({ from: process.env.LEAD_FROM, to: member.emails, cc: to, reply_to: replyTo, subject: mm.subject, html: mm.html, text: mm.text, tags: [{ name: "form", value: "mise_en_relation" }] });
+    } else {
+      await resend({ from: process.env.LEAD_FROM, to, reply_to: replyTo, subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "form", value: type }] });
+    }
   } catch (e) {
     console.error(e.message);
     return send(res, 502, { ok: false, error: "le service d'envoi ne répond pas" });
   }
 
-  const tasks = [forwardToCRM({ type, receivedAt: new Date().toISOString(), data, page: meta.page, attribution: meta.attribution })];
+  const tasks = [forwardToCRM({ type, forwardedTo: member ? member.slug : undefined, receivedAt: new Date().toISOString(), data, page: meta.page, attribution: meta.attribution })];
   if (process.env.SEND_ACK === "true" && data.email && isEmail(data.email)) {
-    const ack = ackEmail(type, data);
+    const ack = ackEmail(type, data, member);
     tasks.push(resend({ from: process.env.LEAD_FROM, to: [data.email], reply_to: to[0], ...ack }).catch((e) => console.error("accusé", e.message)));
   }
   await Promise.all(tasks);

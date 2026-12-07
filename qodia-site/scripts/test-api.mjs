@@ -38,6 +38,27 @@ assert.match(sent[0].body.subject, /Nouveau brief : Acme, Camille Durand/);
 assert.match(sent[0].body.html, /Qodia pilote le projet/);
 assert.match(sent[0].body.text, /utm_source : linkedin/);
 console.log("✓ brief envoyé à hello@delacreme.pro avec reply-to du client");
+// Mise en relation directe : le membre reçoit la demande, DeLaCrème en copie
+process.env.MEMBER_CONTACTS = JSON.stringify({ velours: "contact@velours.io" });
+sent.length = 0;
+r = await call({ ...brief, mode: "mise-en-relation", membre: "velours" });
+assert.equal(r.status, 200);
+assert.equal(sent.length, 1);
+assert.deepEqual(sent[0].body.to, ["contact@velours.io"]);
+assert.deepEqual(sent[0].body.cc, ["hello@delacreme.pro"]);
+assert.equal(sent[0].body.reply_to, "camille@acme.fr");
+assert.match(sent[0].body.subject, /Demande de mise en relation : Acme, Camille Durand/);
+assert.match(sent[0].body.text, /Bonjour l'équipe Velours/);
+assert.doesNotMatch(sent[0].body.text, /utm_source/);
+// Membre sans e-mail connu, ou mode piloté : DeLaCrème seule, comme avant
+sent.length = 0;
+r = await call({ ...brief, mode: "mise-en-relation", membre: "digidop" });
+assert.deepEqual(sent[0].body.to, ["hello@delacreme.pro"]); assert.equal(sent[0].body.cc, undefined);
+sent.length = 0;
+r = await call({ ...brief, mode: "pilote", membre: "velours" });
+assert.deepEqual(sent[0].body.to, ["hello@delacreme.pro"]);
+delete process.env.MEMBER_CONTACTS;
+console.log("✓ mise en relation directe : e-mail au membre, DeLaCrème en copie ; sinon DeLaCrème seule");
 
 sent.length = 0;
 r = await call({ ...brief, website: "http://spam" });
@@ -129,4 +150,5 @@ f = await hitFiche("/api/fiche?page=../../etc", sessionCookie); assert.equal(f.s
 f = await hitFiche("/api/fiche?page=constructor", sessionCookie); assert.equal(f.status, 404);
 process.env.ACCESS_REVOKED = "lea@gmail.com"; f = await hitFiche("/api/fiche?page=disponibilites", sessionCookie); assert.equal(f.status, 303); delete process.env.ACCESS_REVOKED;
 console.log("✓ disponibilités des équipes : réservées à l'accès pro, session vérifiée côté serveur, retrait possible");
+
 console.log("\nTous les tests passent.");
