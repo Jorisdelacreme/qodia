@@ -2497,32 +2497,45 @@
       "name": "Yateo",
       "kind": "agence",
       "family": "web",
-      "headline": "Agence e-commerce et acquisition, partenaire PrestaShop",
+      "headline": "Agence e-commerce et acquisition, 1re agence PrestaShop de France et Shopify Partner Plus",
       "city": "Paris",
       "bio": [
-        "Fondée en 2006, Yateo est une agence parisienne d'une quarantaine de personnes organisée en trois pôles : conception de plateformes e-commerce, acquisition (SEO, SEA, growth) et conseil.",
-        "Partenaire PrestaShop de premier plan, elle travaille aussi sur Shopify, Adobe Commerce (Magento), Sylius, WooCommerce et WordPress. Ses références incluent BNP Paribas, L'Oréal, Hertz, Eurostar, le Paris Saint-Germain et Institut Esthederm."
+        "Agence e-commerce et acquisition fondée en 2006, Yateo est une agence parisienne d'une quarantaine de personnes, organisée en trois pôles : conception de plateformes e-commerce, acquisition (SEO, GEO, SEA, SMA, tracking et data, growth) et CRO (Conversion Rate Optimization).",
+        "Première agence PrestaShop de France depuis plus de 5 ans et Shopify Partner Plus, Yateo conçoit, fait évoluer et refond des boutiques en ligne, et implémente les outils métier qui les font tourner (ERP, PIM, WMS, tracking...). Elle travaille également sur les CMS les plus utilisés tels qu'Adobe Commerce (Magento), Sylius, WooCommerce ou encore Salesforce Commerce Cloud. Plus de 1 000 clients lui ont fait confiance ; elle gère techniquement au quotidien plus de 400 M€ de chiffre d'affaires par an. Ses références incluent entre autres BNP Paribas, L'Oréal, Hertz, Eurostar, le Paris Saint-Germain et Institut Esthederm.",
+        "Côté acquisition, l'agence propose une collaboration à la performance : un pilotage média aligné sur vos résultats, au plus près de vos objectifs de croissance. Partenaire des principales régies média (Google Partner, Meta Partner…), elle gère plus de 20 M€ de média par an, pour des clients de toutes tailles, de la start-up aux grands comptes."
       ],
       "skills": [
-        "Sites e-commerce PrestaShop",
+        "Conception e-commerce",
+        "Évolution",
+        "Refonte",
+        "Implémentation d'outils métier",
         "Développement sur mesure",
         "SEO",
+        "GEO",
         "SEA",
+        "SMA",
+        "Tracking et data",
         "UX/UI",
-        "Growth marketing"
+        "Growth marketing",
+        "CRO"
       ],
       "tools": [
         "PrestaShop",
         "Shopify",
+        "Shopify Plus",
         "Adobe Commerce",
         "Sylius",
         "WooCommerce",
-        "WordPress"
+        "WordPress",
+        "ERP",
+        "PIM",
+        "Tracking"
       ],
       "sectors": [
         "E-commerce",
         "Grands groupes",
-        "Mode & beauté"
+        "Mode & beauté",
+        "PME & start-up"
       ],
       "references": [
         "BNP Paribas",
@@ -2535,7 +2548,7 @@
         "Point S"
       ],
       "website": "https://www.yateo.com/",
-      "portfolio": "",
+      "portfolio": "https://www.yateo.com/etudes-de-cas.html",
       "logo": "",
       "photo": "",
       "cover": "",
