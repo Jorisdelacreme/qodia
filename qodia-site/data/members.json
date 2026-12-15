@@ -2586,6 +2586,50 @@
       "projects": [],
       "budget": "",
       "qodiaNote": ""
+    },
+    {
+      "slug": "arsa",
+      "visible": true,
+      "featured": false,
+      "status": "recommande",
+      "sponsored": false,
+      "name": "ARSA L'agence",
+      "kind": "agence",
+      "family": "strategie",
+      "headline": "Conception, production et exploitation d'événements MICE, corporate et culturels",
+      "city": "Paris",
+      "bio": [
+        "ARSA L'agence conçoit, produit et exploite des événements professionnels et grand public : salons, congrès, conférences, événements corporate et culturels. L'agence pilote les projets de bout en bout, de la stratégie d'implantation à la communication, la production et l'exploitation, en gérant les équipes, les flux et l'expérience des participants. Elle s'organise en trois pôles : MICE, Studio et Live.",
+        "Fondée par Sacha Lesueur et Arnaud Coullange, fort de plus de 15 ans d'expérience en salons, ARSA est installateur général d'Aktionnaire Day, le grand rendez-vous de l'investissement à Station F, qui a réuni plus de 7 000 participants en 2026. L'agence a aussi collaboré au Paris Economic Forum, et ses fondateurs se sont rencontrés sur l'exploitation de Luminiscence, le spectacle immersif de la cathédrale Notre-Dame de Rouen."
+      ],
+      "skills": [
+        "Conception d'événements",
+        "Production et exploitation",
+        "Salons et congrès",
+        "Programmation de conférences",
+        "Coordination terrain et gestion des flux",
+        "Recrutement et pilotage d'équipes événementielles"
+      ],
+      "tools": [],
+      "sectors": [
+        "Culture & institutions",
+        "Grands groupes",
+        "Médias & divertissement"
+      ],
+      "references": [
+        "Aktionnaire Day",
+        "Paris Economic Forum",
+        "Luminiscence Rouen"
+      ],
+      "website": "https://arsalagence.com/",
+      "portfolio": "",
+      "logo": "",
+      "photo": "",
+      "cover": "",
+      "color": "rouge",
+      "projects": [],
+      "budget": "",
+      "qodiaNote": ""
     }
   ]
 }
