@@ -66,7 +66,7 @@ for slug, d in load_dir("members").items():
     m["sponsored"] = bool(d.get("sponsored"))
     if not m["featured"]:
         m.pop("featuredOrder", None)
-    if m.get("kind") == "agence":
+    if m.get("kind") == "agence" or not m.get("employer"):
         m.pop("employer", None)
     if m.get("kind") != "employe":
         m.pop("employerName", None)
